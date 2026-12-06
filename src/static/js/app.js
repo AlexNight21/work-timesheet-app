@@ -182,9 +182,9 @@ async function loadDictionaries() {
     const data = await requestJson("/api/dictionaries");
     dictionaries = { ...EMPTY_DICTIONARIES, ...data };
 
-    Object.keys(dictionarySelects).forEach((kind) => {
+    for (const kind of Object.keys(dictionarySelects)) {
         renderTopSelect(kind);
-    });
+    }
     updateProjectSelects();
     updateFirstRunHint();
 }
@@ -206,9 +206,9 @@ function renderTopSelect(kind) {
 }
 
 function updateProjectSelects() {
-    document.querySelectorAll("select.project-select").forEach((select) => {
+    for (const select of document.querySelectorAll("select.project-select")) {
         fillProjectSelect(select, select.value);
-    });
+    }
 }
 
 function fillProjectSelect(select, currentValue) {
@@ -314,7 +314,7 @@ function groupByWeek(days) {
 }
 
 function collectEntries() {
-    document.querySelectorAll(".day-row[data-date]").forEach((row) => {
+    for (const row of document.querySelectorAll(".day-row[data-date]")) {
         const iso = row.dataset.date;
         const existing = entries.get(iso) || {};
         entries.set(iso, {
@@ -324,7 +324,7 @@ function collectEntries() {
             lunch: row.querySelector(".lunch-select").value,
             projects: existing.projects || [],
         });
-    });
+    }
 }
 
 function fillTimeSelect(select, selectedValue, fallbackValue) {
@@ -550,7 +550,11 @@ function formatProjectSummary(projects) {
         return "Проекты не выбраны";
     }
     return projects
-        .map((item, index) => `${index + 1}. ${item.project}`)
+        .map((item, index) => {
+            const details = (item.details || "").trim();
+            const text = `${index + 1}. ${item.project}`;
+            return details ? `${text} / ${details}` : text;
+        })
         .join("; ");
 }
 
@@ -563,9 +567,9 @@ function openProjectsDialog(iso) {
     const projects = entry.projects && entry.projects.length
         ? entry.projects
         : [{ project: "", details: null }];
-    projects.forEach((item) => {
+    for (const item of projects) {
         addProjectEntryRow(item.project || "", item.details || "");
-    });
+    }
     updateProjectEntryRemoveButtons();
 
     const day = parseIsoDate(iso);
@@ -627,12 +631,12 @@ function addProjectEntryRow(projectValue, detailsValue) {
 
 function updateProjectEntryRemoveButtons() {
     const rows = projectsDialog.entries.querySelectorAll(".project-entry");
-    rows.forEach((row) => {
+    for (const row of rows) {
         const button = row.querySelector(".remove-project-entry");
         if (button) {
             button.disabled = rows.length <= 1;
         }
-    });
+    }
 }
 
 function collectProjectEntries() {
@@ -993,17 +997,17 @@ function setDefaultDates() {
 }
 
 function updateAllDayTimes(selector, value) {
-    document.querySelectorAll(`.day-row[data-date] ${selector}`).forEach((select) => {
+    for (const select of document.querySelectorAll(`.day-row[data-date] ${selector}`)) {
         select.value = value;
-    });
+    }
 }
 
 function bindEvents() {
-    document.querySelectorAll(".add-dictionary").forEach((button) => {
+    for (const button of document.querySelectorAll(".add-dictionary")) {
         button.addEventListener("click", () => {
             openDictionaryDialog(button.dataset.kind);
         });
-    });
+    }
 
     elements.periodStart.addEventListener("change", () => {
         const start = parseIsoDate(elements.periodStart.value);
