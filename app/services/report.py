@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import textwrap
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
-from typing import Sequence
+from typing import cast
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Color, Font, PatternFill, Side
@@ -71,11 +72,19 @@ _FONT_TOTAL_I = Font(name="Calibri", size=11, color=_DARK_GRID_COLOR)
 _THIN = Side(style="thin", color=_GRID_COLOR)
 _THIN_DARK = Side(style="thin", color=_DARK_GRID_COLOR)
 _THIN_INDEXED = Side(style="thin", color=Color(indexed=64))
+# «White, Background 1, Darker 15 %» — цвет сетки Excel по умолчанию.
+_THIN_STANDARD = Side(style="thin", color=Color(theme=0, tint=-0.149967))
 _DOUBLE = Side(style="double", color=_GRID_COLOR)
 
 _BORDER_THIN = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_THIN)
 _BORDER_BOTTOM_DARK = Border(bottom=_THIN_DARK)
 _BORDER_BOTTOM_DOUBLE = Border(bottom=_DOUBLE)
+_BORDER_THIN_STANDARD = Border(
+    left=_THIN_STANDARD,
+    right=_THIN_STANDARD,
+    top=_THIN_STANDARD,
+    bottom=_THIN_STANDARD,
+)
 _BORDER_WEEK_HEADER = Border(bottom=_THIN_INDEXED)
 _BORDER_BUFFER = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_DOUBLE)
 _BORDER_C_FIRST = Border(
@@ -153,7 +162,7 @@ class TimesheetReportGenerator:
         projects: Sequence[str] | None = None,
     ) -> GeneratedReport:
         workbook = Workbook()
-        timesheet = workbook.active
+        timesheet = cast(Worksheet, workbook.active)
         timesheet.title = "Лист1"
         reference = workbook.create_sheet("Лист2")
 
@@ -337,7 +346,7 @@ class TimesheetReportGenerator:
     ) -> int:
         self._style_cell(
             ws.cell(header_row - 1, 6),
-            border=_BORDER_THIN,
+            border=_BORDER_THIN_STANDARD,
         )
 
         ws.merge_cells(
@@ -376,7 +385,7 @@ class TimesheetReportGenerator:
             ws.cell(header_row, 6),
             font=_FONT_11,
             fill=_FILL_WHITE,
-            border=_BORDER_THIN,
+            border=_BORDER_THIN_STANDARD,
             alignment=_ALIGN_VERTICAL,
             number_format="mm-dd-yy",
         )
@@ -384,7 +393,7 @@ class TimesheetReportGenerator:
         blank_row = header_row + 1
         self._style_cell(
             ws.cell(blank_row, 6),
-            border=_BORDER_THIN,
+            border=_BORDER_THIN_STANDARD,
         )
 
         table_header_row = header_row + 2
